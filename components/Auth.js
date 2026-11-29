@@ -9,7 +9,7 @@ import { track } from "../lib/track";
 const PASSWORD_HELP = "At least 8 characters. Avoid common or all-number passwords and anything similar to your email.";
 
 const MODES = {
-  signin: { endpoint: "auth/signin", action: "Sign in", fields: [["username", "Email ID", "email", "email"], ["password", "Password", "password", "current-password"]] },
+  signin: { endpoint: "auth/signin", action: "Sign in", fields: [["username", "Email ID or username", "text", "username"], ["password", "Password", "password", "current-password"]] },
   signup: { endpoint: "auth/signup", action: "Sign up", fields: [["username", "Email ID", "email", "email", "We’ll send a 6-digit OTP to verify this email ID."], ["password1", "Password", "password", "new-password", PASSWORD_HELP], ["password2", "Password confirmation", "password", "new-password", "Enter the same password again."]] },
 };
 
@@ -132,7 +132,7 @@ export default function Auth({ mode, next }) {
   return <form method="post" onSubmit={submit}>
     <Errors list={errors.__all__} className="errorlist nonfield" />
     {config.fields.map(([name, label, type, autoComplete, help]) =>
-      <Field key={name} name={name} label={label} type={type} autoComplete={autoComplete} help={help} errors={errors} revealPassword={type === "password"} required
+      <Field key={name} name={name} label={label} type={type} autoComplete={autoComplete} help={help} errors={errors} revealPassword={type === "password"} required autoCapitalize="none" spellCheck={false}
         value={values[name]} onChange={(value) => setValues({ ...values, [name]: value })} />)}
     <button type="submit" disabled={busy}>{busy ? "Please wait…" : config.action}</button>
     {mode === "signin" && <div className="auth-links"><Link href="/account/reset/">Forgot password?</Link></div>}
