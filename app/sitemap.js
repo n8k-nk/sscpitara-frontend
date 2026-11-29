@@ -22,7 +22,6 @@ export default async function sitemap() {
     ...games.map((game) => gameHref(game)),
     "/pyq/",
     "/current-affairs/",
-    "/news/",
     "/plans/",
     ...exams.map((exam) => `/exams/${exam.slug}/`),
   ];

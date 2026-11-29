@@ -206,3 +206,15 @@ The backend repository holds both references in `docs/product/`: `SSC_CGL_Produc
 When work changes the product direction, ships part of the milestone, or reveals a blocker, update the date, current behaviour, remaining next action and verification evidence in this brief. Record what was actually checked. Keep credentials and learner records out of the handoff.
 
 The canonical file is `PROJECT_HANDOFF.md` in the backend repository. The frontend carries a matching copy so an isolated checkout works offline. When both repositories are available, reconcile any newer handoff edits and copy the resulting brief to both in the same change. When only one is available, update its copy and record that the other repository needs syncing. A remote agent sees the version available on its checked-out branch.
+
+## Single-server deployment (28 November 2026; in progress, live site unchanged)
+
+The owner chose to move the backend and database to an Oracle `E2.1.Micro` server in Mumbai (1 GB RAM, `ubuntu@130.210.103.111`), keeping the frontend on Vercel and images in R2. Files: `deploy/` (see `deploy/README.md`). Server so far: 2 GB swap, ports 80/443 open, Docker, read-only deploy key for the backend repo. Remaining: clone, environment, database copy, `backend.sscpitara.in` and HTTPS, Brevo authorized IP, backup and current-affairs cron, load test, switch `DJANGO_ORIGIN` and set Vercel's function region to Mumbai. Until the switch, Render and Neon stay live.
+
+Tested locally: Neon-style copy into the Compose database (62 tables matched), migrations, restricted app role reads and writes, public APIs and `check --deploy`. Not yet tested: Caddy certificates, the R2 backup upload, and anything on the server itself.
+
+The API domain is `backend.sscpitara.in`. Database backups upload to a separate private bucket with their own token in `deploy/backup.env`; the app never receives it. Server status on 28 November: HTTPS works, a practice database copy matched 63 tables, and PostgreSQL port 5432 is closed from outside.
+
+## Search changes (29 November 2026; not yet committed)
+
+Question page titles now fit about 60 characters (question start, exam, year and number) without the site-name suffix. `/news/` is `noindex, follow` and out of the sitemap. Checked with a production build against the new backend. Loading screens were left in place: the Next.js docs say streamed content does not harm SEO. Still the owner's decision: which question explanations and lessons to open to signed-out visitors.

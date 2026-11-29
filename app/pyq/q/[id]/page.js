@@ -16,7 +16,9 @@ function plainSnippet(markdown, max = 72) {
     .replace(/\s+/g, " ")
     .trim();
   if (cleaned.length <= max) return cleaned;
-  return `${cleaned.slice(0, max - 1).trimEnd()}…`;
+  const cut = cleaned.slice(0, max - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > max / 2 ? cut.slice(0, space) : cut).trimEnd()}…`;
 }
 
 export async function generateMetadata({ params }) {
@@ -27,17 +29,19 @@ export async function generateMetadata({ params }) {
   if (!q) return {};
 
   const paper = q.paper;
-  const snippet = q.locked
-    ? `SSC ${paper.exam} ${paper.year} ${q.subject} Q${q.number}`
-    : plainSnippet(q.text, 68) || `SSC ${paper.exam} ${paper.year} Q${q.number}`;
+  // Search results cut titles at about 60 characters, so this one skips the site-name suffix.
+  const tag = `SSC ${paper.exam} ${paper.year} Q${q.number}`;
+  const snippet = q.locked ? "" : plainSnippet(q.text, 57 - tag.length);
+  const title = snippet ? `${snippet} | ${tag}` : `${q.subject}: ${tag}`;
 
   const page = pageMetadata(
-    `${snippet} — SSC ${paper.exam} ${paper.year} PYQ`,
+    title,
     q.locked
       ? `SSC ${paper.exam} ${paper.stage} (${paperLabel(paper)}) ${q.subject} question on ${q.topic}. Part of SSC Pitara Premium.`
       : `Practise this SSC ${paper.exam} ${paper.stage} (${paperLabel(paper)}) ${q.subject} question on ${q.topic}, with its answer.`,
     `/pyq/q/${q.id}/`,
   );
+  page.title = { absolute: title };
   // A locked question has nothing for a searcher to read.
   return q.locked ? { ...page, robots: { index: false, follow: true } } : page;
 }

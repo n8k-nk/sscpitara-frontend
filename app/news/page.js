@@ -5,7 +5,11 @@ import { notFound } from "next/navigation";
 import { metadata as pageMetadata, readNews } from "../../lib/public";
 import styles from "./news.module.css";
 
-export const metadata = pageMetadata("News | Top stories", "Browse the latest top stories and open the original articles.", "/news/");
+// Headlines come from other publishers, so this page stays out of search.
+export const metadata = {
+  ...pageMetadata("News | Top stories", "Browse the latest top stories and open the original articles.", "/news/"),
+  robots: { index: false, follow: true },
+};
 
 const newsDates = Object.fromEntries(["en", "hi"].map((lang) => [
   lang, new Intl.DateTimeFormat(`${lang}-IN`, { dateStyle: "medium", timeZone: "Asia/Kolkata" }),
