@@ -104,8 +104,8 @@ function AccountNavigation({ user, path, onClick }) {
     : { href: "/signin/", label: "Sign in", match: ["/signin"], icon: "signin" };
   return <nav className="side-nav side-account" aria-label="Account">
     {authenticated && !user.premium && <div className="premium-nudge">
-      <p><strong>Winter offer</strong> Premium worth <del>₹199</del> is free for one year.</p>
-      <Link className="button block" href="/plans/" onClick={onClick}>Get Premium free</Link>
+      <p><strong>Winter offer</strong> 2,000 AI credits worth <del>₹199</del>, free.</p>
+      <Link className="button block" href="/plans/" onClick={onClick}>Get free AI credits</Link>
     </div>}
     {billing && <Destination item={billing} path={path} onClick={onClick} />}
     <Destination item={account} path={path} onClick={onClick} />
@@ -117,8 +117,8 @@ function AccountNavigation({ user, path, onClick }) {
 
 function WinterOffer() {
   return <div className="offer-strip" role="region" aria-label="Winter offer">
-    <p>Winter offer: <del>₹199</del> Premium, free.</p>
-    <Link className="button" href="/plans/">Get Premium free</Link>
+    <p>Winter offer: 2,000 AI credits worth <del>₹199</del>, free.</p>
+    <Link className="button" href="/plans/">Get free AI credits</Link>
   </div>;
 }
 

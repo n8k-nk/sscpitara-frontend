@@ -22,7 +22,7 @@ import css from "./home.module.css";
 
 export const metadata = pageMetadata(
   "SSC CGL Preparation with PYQs and Mocks | SSC Pitara",
-  "Prepare for SSC CGL with previous year questions, topic-wise practice, lessons, mock tests and an AI tutor. Start free, with Premium for full access.",
+  "Prepare for SSC CGL with previous year questions, topic-wise practice, lessons, mock tests and an AI tutor. Every paper, explanation and lesson is free.",
   "/",
 );
 
@@ -78,21 +78,21 @@ export default async function Home() {
           <p className={css.productLead}>Learn each topic, practise with real exam questions, and revise on schedule. Ask AI Tutor for a hint when you get stuck.</p>
           <div className={css.productActions}>
             <Link href="/signup/" className={css.primaryCta}>Start learning for free</Link>
-            <Link href="/plans/" className={css.heroSecondaryLink}>Get Premium Free <Arrow /></Link>
+            <Link href="/pyq/cgl/" className={css.heroSecondaryLink}>Browse free PYQs <Arrow /></Link>
           </div>
         </div>
         <HeroAnimation />
       </section>
-      <section className={css.wrap} aria-label="Free Premium winter offer">
+      <section className={css.wrap} aria-label="Free AI credits winter offer">
         <div className={css.offerBar}>
           <div className={css.offerCopy}>
             <span className={css.offerBadge}>Winter Offer</span>
             <p className={css.offerTitle}>
-              1-Year Premium + <strong>2,000 AI Credits</strong> — <del className={css.offerOld}>₹199</del> <strong className={css.offerFree}>₹0</strong>
+              <strong>2,000 AI Credits</strong> — <del className={css.offerOld}>₹199</del> <strong className={css.offerFree}>₹0</strong>
             </p>
-            <p className={css.offerSub}>Unlock all PYQ shifts, full mocks, worked solutions, and Tier I &amp; II lessons free.</p>
+            <p className={css.offerSub}>Every paper, explanation, lesson and mock is already free. Claim AI credits for the AI Tutor and Ask AI.</p>
           </div>
-          <Link href="/plans/" className={css.primaryCta}>Claim Free Premium <Arrow /></Link>
+          <Link href="/plans/" className={css.primaryCta}>Claim free AI credits <Arrow /></Link>
         </div>
       </section>
       <section id="testimonials" className={css.section} aria-labelledby="testimonials-title">

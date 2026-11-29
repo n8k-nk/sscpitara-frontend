@@ -9,97 +9,79 @@ import { call, money, session } from "../../lib/server";
 import styles from "./plans.module.css";
 
 export const metadata = pageMetadata(
-  "Free and Premium",
-  "Winter offer: get Premium for ₹0 (was ₹199/year) with 2,000 AI credits, plus ₹100 top-ups for +150 AI credits on SSC Pitara.",
+  "Free SSC CGL Preparation and AI Credits",
+  "Every SSC CGL paper, explanation, lesson and mock is free. Winter offer: 2,000 AI credits for ₹0 (was ₹199), plus ₹100 top-ups for +150 AI credits.",
   "/plans/",
 );
 
+// All study content is free for everyone; Premium only adds AI credits.
 const COMPARISON = [
   {
+    feature: "Every Previous-Year Paper",
+    hint: "All shifts, with answers",
+    free: "✓ Included",
+    premium: "✓ Included",
+    freeYes: true,
+    premiumYes: true,
+  },
+  {
     feature: "Worked Explanations & Shortcuts",
-    hint: "Detailed step-by-step solutions on PYQs",
-    free: "— Locked",
-    premium: "✓ All explanations unlocked",
-    freeNo: true,
+    hint: "Step-by-step solutions on PYQs",
+    free: "✓ Included",
+    premium: "✓ Included",
+    freeYes: true,
     premiumYes: true,
   },
   {
-    feature: "Timed PYQ Paper Mocks",
-    hint: "Attempt real past papers under original exam timer + AI coach",
-    free: "— Locked",
-    premium: "✓ All PYQ mocks unlocked",
-    freeNo: true,
+    feature: "Every Lesson",
+    hint: "SSC CGL Tier I & Tier II concept lessons",
+    free: "✓ Included",
+    premium: "✓ Included",
+    freeYes: true,
     premiumYes: true,
   },
   {
-    feature: "Build a Custom Sectional Test",
-    hint: "Create timed tests by subject, chapter & topic",
-    free: "— Locked",
-    premium: "✓ Unlimited custom tests",
-    freeNo: true,
+    feature: "Full-Length & PYQ Paper Mocks",
+    hint: "Timed, in the real exam pattern",
+    free: "✓ Included",
+    premium: "✓ Included",
+    freeYes: true,
     premiumYes: true,
   },
   {
-    feature: "Previous-Year Papers (PYQs)",
-    hint: "Full shift-wise papers with official answers",
-    free: "6 papers / year & tier (2× Shift 1, 2, 3)",
-    premium: "All 53+ papers & every shift",
-    premiumStrong: true,
+    feature: "Custom Sectional Tests",
+    hint: "Timed tests by subject, chapter & topic",
+    free: "✓ Included",
+    premium: "✓ Included",
+    freeYes: true,
+    premiumYes: true,
   },
   {
-    feature: "Full-Length Timed Mocks",
-    hint: "SSC CGL Tier I & Tier II exam-pattern mocks",
-    free: "First 2 mocks per tier",
-    premium: "All 200+ Tier I & Tier II mocks",
-    premiumStrong: true,
-  },
-  {
-    feature: "Learn Lessons",
-    hint: "Structured concept chapters for SSC CGL Tier I & Tier II",
-    free: "First 2 lessons free",
-    premium: "✓ All Tier I & Tier II lessons",
+    feature: "Topic-wise Practice, Games & Current Affairs",
+    hint: "Practise by topic, speed drills and daily GA",
+    free: "✓ Included",
+    premium: "✓ Included",
+    freeYes: true,
     premiumYes: true,
   },
   {
     feature: "AI Credits",
-    hint: "Starter balance vs winter-offer Premium add-on",
+    hint: "For AI Tutor, PYQ Ask AI, mock AI coach and Lesson Ask AI (1 credit per request)",
     free: "5 starter credits",
-    premium: "2,000 AI credits included",
+    premium: "2,000 AI credits",
     premiumStrong: true,
   },
   {
-    feature: "AI Study Tools",
-    hint: "AI Tutor Chat, PYQ Ask AI, Analytics AI Review & Lesson Ask AI",
-    free: "1 credit / request (up to 5)",
-    premium: "1 credit / request (2,000 included)",
-  },
-  {
     feature: "AI Credit Top-up",
-    hint: "Recharge anytime on Free or Premium",
+    hint: "Recharge anytime",
     free: "₹100 for +150 credits",
     premium: "₹100 for +150 credits",
-  },
-  {
-    feature: "Topic-wise PYQ Practice",
-    hint: "Filter & practise past questions by subject and topic",
-    free: "✓ Included",
-    premium: "✓ Included",
-    freeYes: true,
-    premiumYes: true,
-  },
-  {
-    feature: "Quiz Games & Current Affairs",
-    hint: "Daily GA digests, news & 6 speed-drill games",
-    free: "✓ Included",
-    premium: "✓ Included",
-    freeYes: true,
-    premiumYes: true,
   },
   {
     feature: "Validity",
     hint: "",
     free: "Free forever",
-    premium: "1 year from purchase",
+    premium: "Credits never expire",
   },
 ];
 
@@ -140,14 +122,6 @@ async function PurchaseAction({ signedIn, topup = false, billingData }) {
   return topup ? buyTopup : buy;
 }
 
-async function FreeLessons() {
-  const learn = await call("learn/cgl", "summary=1").catch(() => null);
-  const preview = learn?.data?.preview ?? [];
-  return preview.length
-    ? preview.map((lesson) => `${lesson.title} (${lesson.subject})`).join(", ")
-    : "the first two lessons in study order";
-}
-
 function PlanContent({ signedIn }) {
   const price = money(199);
   const topupPrice = money(100);
@@ -166,13 +140,13 @@ function PlanContent({ signedIn }) {
             <span>forever</span>
           </p>
           <p className={styles.cardDesc}>
-            Start preparing right away with <Suspense fallback="the first two lessons in study order"><FreeLessons /></Suspense>, 6 PYQ papers per year, and 5 free AI credits.
+            Everything you need to prepare, free: every paper, explanation, lesson and mock, plus 5 AI credits to try the AI tools.
           </p>
           <ul className={styles.highlights}>
-            <li>5 free AI credits across AI Tutor, PYQ Ask AI &amp; Analytics</li>
-            <li>6 free PYQ papers per year &amp; tier</li>
-            <li>First 2 full mocks per tier + first 2 lessons</li>
-            <li>Unlimited Topic Practice, Quiz Games &amp; Current Affairs</li>
+            <li>Every PYQ paper and shift, with answers and explanations</li>
+            <li>Every lesson, full mock, PYQ mock and sectional test</li>
+            <li>Topic practice, quiz games &amp; current affairs</li>
+            <li>5 free AI credits</li>
           </ul>
           <div className={styles.cardCta}>
             <Link className="button secondary" href="/learn/">
@@ -192,13 +166,12 @@ function PlanContent({ signedIn }) {
             <span>/ 1 year</span>
           </p>
           <p className={styles.cardDesc}>
-            Unlock worked solutions, all PYQ shifts, every mock test &amp; lesson, plus 2,000 AI credits for 1 year — free with our Winter Offer.
+            Everything in Free, plus 2,000 AI credits for the AI Tutor and Ask AI — free with our Winter Offer.
           </p>
           <ul className={styles.highlights}>
-            <li>Worked explanations &amp; shortcuts for every question</li>
-            <li>All 53+ PYQ papers per year, PYQ mocks &amp; sectional builder</li>
-            <li>All 200+ full mocks + every Tier I &amp; Tier II lesson</li>
-            <li>2,000 AI credits included (worth {topupPrice}+)</li>
+            <li>Everything in Free</li>
+            <li>2,000 AI credits for AI Tutor, PYQ Ask AI, mock AI coach &amp; Lesson Ask AI</li>
+            <li>1 credit per AI request</li>
           </ul>
           <div className={styles.cardCta}><Suspense fallback={<span className="skeleton-line" role="status" aria-label="Loading Premium options" />}>
             <PurchaseAction signedIn={signedIn} billingData={billingData} />
@@ -219,7 +192,7 @@ function PlanContent({ signedIn }) {
 
       <section className={styles.tableSection} aria-labelledby="compare-heading">
         <h2 id="compare-heading">Compare Free vs Premium</h2>
-        <p className={styles.tableSub}>Line-by-line breakdown of what is included in each plan.</p>
+        <p className={styles.tableSub}>All study content is in both plans. They differ only in AI credits.</p>
         <div className={styles.tableWrap}>
           <table className={styles.table}>
             <thead>
@@ -263,8 +236,8 @@ export default async function Plans() {
           <div className={styles.plansWrap}>
             <div className={styles.head}>
               <span className="eyebrow">SSC CGL · Tier I &amp; Tier II</span>
-              <h1>Free, and Premium</h1>
-              <p>Start free with 5 AI credits and 6 PYQ papers per year, or unlock everything + 200 AI credits for {money(199)} / year.</p>
+              <h1>Study free. Add AI credits if you want them.</h1>
+              <p>Every paper, explanation, lesson and mock is free. Premium only adds 2,000 AI credits.</p>
             </div>
           </div>
           <PlanContent signedIn={signedIn} />
@@ -279,8 +252,8 @@ export default async function Plans() {
       <div className={styles.plansWrap}>
         <div className={`page-head ${styles.head}`}>
           <span className="eyebrow">SSC CGL · Tier I &amp; Tier II</span>
-          <h1>Free, and Premium</h1>
-          <p>Compare every feature line-by-line. Premium is {money(199)} for 1 year with 200 AI credits, plus {money(100)} top-ups for +150 AI credits.</p>
+          <h1>Study free. Add AI credits if you want them.</h1>
+          <p>Every paper, explanation, lesson and mock is free. Premium only adds 2,000 AI credits, plus {money(100)} top-ups for +150 AI credits.</p>
         </div>
       </div>
       <PlanContent signedIn={signedIn} />

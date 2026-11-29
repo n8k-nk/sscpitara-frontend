@@ -15,7 +15,7 @@ export async function generateMetadata({ params }) {
   if (!exam) return {};
   const total = y.papers.reduce((s, p) => s + p.questions, 0);
   return pageMetadata(`SSC ${exam.code} ${y.year} Question Papers by Shift`,
-    `${y.papers.length} SSC ${exam.code} ${y.year} question papers (${n(total)} questions) listed by date and shift. Read the free papers with answers; Premium unlocks the rest.`, `/pyq/${exam.slug}/${y.year}/`);
+    `${y.papers.length} SSC ${exam.code} ${y.year} question papers (${n(total)} questions) listed by date and shift. Read every paper free, with answers and explanations.`, `/pyq/${exam.slug}/${y.year}/`);
 }
 
 export default async function YearPage({ params }) {

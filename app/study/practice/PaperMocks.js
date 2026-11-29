@@ -45,7 +45,7 @@ export default async function PaperMocks({ tier, query }) {
     <div className={styles.listHead}><h2 id="paper-mocks">Previous-year paper mocks</h2><span>{papers.length} papers</span></div>
     <p className="muted">{overview.viewer === "premium"
       ? "Timed mocks use the paper’s original time limit. Leaving the tab or fullscreen submits the test. Starting while a paper mock is in progress resumes that attempt."
-      : <>Every paper is free to practise untimed. Timed whole-paper mocks need Premium. <Link href={upgrade}>{overview.viewer === "anonymous" ? "Sign in" : "View plans"}</Link></>}</p>
+      : <>Every paper is free to practise. Sign in to take timed whole-paper mocks. <Link href={upgrade}>{overview.viewer === "anonymous" ? "Sign in" : "View plans"}</Link></>}</p>
     <AutoFilters key={`${exam.code}-${stage}-${year}`} action="/study/practice/" className={styles.filters}>
       <input type="hidden" name="view" value="papers" />
       <input type="hidden" name="tier" value={tier} />

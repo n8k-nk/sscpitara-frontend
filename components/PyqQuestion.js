@@ -30,7 +30,7 @@ export default function PyqQuestion(props) {
 
 function Live({ q, viewer, stem, options, passage, solution, hindi, skillPractice = false }) {
   const questionView = useQuestionView(viewer !== "anonymous" && !q.viewed ? q.id : null);
-  const premium = viewer === "premium";
+  const premium = !q.explanation_locked;
   const [result, setResult] = useState(q.attempt && {
     correct: q.attempt.correct, response: q.attempt.response, answer: q.answer,
     labels: q.options.filter((o) => o.correct).map((o) => o.label),
@@ -116,7 +116,9 @@ function Live({ q, viewer, stem, options, passage, solution, hindi, skillPractic
       {!q.dropped && <button type="button" className="secondary" aria-expanded={explain} onClick={() => setExplain((x) => !x)}>{explain ? "Hide explanation" : "View explanation"}</button>}
       {q.tutor_available && !result?.correct && <QuestionTutor key={result ? "mistake" : "hint"}
         mode={result ? "mistake" : "hint"} question={q.id} anon={anon} onRequireAuth={openSignup} />}
-      {!q.dropped && explain && (premium ? <div className="pyq-solution">{solution}</div> :
+      {/* Kept in the page while hidden, so search engines can read the explanation. */}
+      {!q.dropped && premium && solution && <div className="pyq-solution" hidden={!explain}>{solution}</div>}
+      {!q.dropped && explain && !premium && (
         <div className="pyq-upsell" role="note">
           <strong>Explanations are a Premium feature.</strong>
           <p>Get step-by-step worked solutions and short-cut methods for every question, right or wrong.</p>

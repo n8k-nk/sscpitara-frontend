@@ -161,14 +161,14 @@ function Item({ q, viewer, skillPractice }) {
     stem={<Rich>{q.text}</Rich>}
     options={q.options.map((o) => <Rich inline key={o.label}>{o.text}</Rich>)}
     passage={q.passage && <div className="passage rich"><Rich>{q.passage.text}</Rich></div>}
-    solution={viewer === "premium" ? <Solution q={q} /> : null}
+    solution={q.explanation_locked ? null : <Solution q={q} />}
     hindi={<Hindi q={q} />} />;
 }
 
 /** The question list with the sign-up wall, notices and previous / next links. `pageHref(n)` builds the link to page n. */
 export function QuestionFeed({ data, pageHref, skillPractice = false }) {
   const anon = data.viewer === "anonymous";
-  const hidden = anon ? Math.max(0, data.total - data.free_preview) : 0;
+  const hidden = anon && data.free_preview != null ? Math.max(0, data.total - data.free_preview) : 0;
   return <>
     {data.paper_locked && (
       <div className="notice pyq-wall" role="region" aria-label="Premium paper">

@@ -148,7 +148,7 @@ export default async function SinglePyqPage({ params }) {
             ) : null
           }
           solution={
-            data.viewer === "premium" && q.explanation ? (
+            !q.explanation_locked && q.explanation ? (
               <div className="rich">
                 <Rich>{q.explanation}</Rich>
               </div>

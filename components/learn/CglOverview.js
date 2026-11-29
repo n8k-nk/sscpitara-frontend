@@ -3,7 +3,7 @@ import { call } from "../../lib/server";
 import RouteSkeleton from "../RouteSkeleton";
 import Overview, { LearnHeading, StudyPlanLink } from "./Overview";
 
-const intro = "The first two lessons are open with or without an account. Every other lesson is part of Premium.";
+const intro = "Every lesson is free, with or without an account.";
 
 async function CglData({ request, here }) {
   const { ok, data } = await request;

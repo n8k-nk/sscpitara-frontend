@@ -224,3 +224,7 @@ State on 29 November 2026: the live site uses the Mumbai server (`deploy/.live` 
 ## Growth helpers (29 November 2026; not yet committed)
 
 Free question pages (`/pyq/q/<id>/`) have a "Share with a friend" button (`components/ShareQuestion.js`): the phone share sheet, or WhatsApp on desktop, with `utm_source=share` and a GA `share` event. Checked in Chrome at 390px and 1280px against the live backend. `marketing/daily-posts.md` (workspace root, not in Git) has 28 daily question posts with answers checked by hand and per-day UTM links.
+
+## All study content free (29 November 2026; not yet committed)
+
+Owner decision: every question, explanation, lesson, full mock, PYQ mock and sectional test is free; only AI features are limited, by AI credits (Premium / winter offer = 2,000 credits). Backend switch `CONTENT_FREE` (default on; `CONTENT_FREE=0` restores the old Premium gates) in `config/settings.py`, read through `pyq.access.full`, `has_full` and `content_viewer` (signed-in members are reported as `premium` for content). Signed-out visitors read everything but must sign in to attempt or take mocks. Explanations stay in the page HTML, hidden until "View explanation". The sitemap lists every published question and the open lessons (about 19,000 URLs). Plans, home and lock wording updated. Tests: lock tests pinned to `CONTENT_FREE=False`, new `pyq.tests.FreeContentTests`; 247 run, the same 8 import/recovery/sign-up failures as before the change. Checked with a production build against local Django.
