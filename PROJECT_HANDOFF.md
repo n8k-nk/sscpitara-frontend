@@ -228,3 +228,11 @@ Free question pages (`/pyq/q/<id>/`) have a "Share with a friend" button (`compo
 ## All study content free (29 November 2026; not yet committed)
 
 Owner decision: every question, explanation, lesson, full mock, PYQ mock and sectional test is free; only AI features are limited, by AI credits (Premium / winter offer = 2,000 credits). Backend switch `CONTENT_FREE` (default on; `CONTENT_FREE=0` restores the old Premium gates) in `config/settings.py`, read through `pyq.access.full`, `has_full` and `content_viewer` (signed-in members are reported as `premium` for content). Signed-out visitors read everything but must sign in to attempt or take mocks. Explanations stay in the page HTML, hidden until "View explanation". The sitemap lists every published question and the open lessons (about 19,000 URLs). Plans, home and lock wording updated. Tests: lock tests pinned to `CONTENT_FREE=False`, new `pyq.tests.FreeContentTests`; 247 run, the same 8 import/recovery/sign-up failures as before the change. Checked with a production build against local Django.
+
+## AI Tutor quality (29 November 2026; not yet committed)
+
+Prompt rules (`tutor/skills/tutor.md`, `interactive.md`): practice, quiz and puzzle questions must come from `search_pyqs`; replies default to about 150 words; recommendations are at most three actions. Fixed `tutor/snapshot.py`, which still called `analytics_data` with its old signature, so `get_learner_progress` and the status pull failed. 39 tutor tests pass, including a new progress test. Live local probes: seating and syllogism questions came from real papers with matching answers; one step-by-step walkthrough had a muddled step although its final answer matched. Explanations the model writes itself are not verified.
+
+## Welcome email (29 November 2026)
+
+Designed HTML email in `marketing/welcome-email.html` (workspace root, not in Git); its images are served from frontend `public/images/email/`. Nothing sent yet: the plan is a test to the owner, then separate sends through Brevo after approval.
