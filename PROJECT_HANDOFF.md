@@ -207,7 +207,7 @@ When work changes the product direction, ships part of the milestone, or reveals
 
 The canonical file is `PROJECT_HANDOFF.md` in the backend repository. The frontend carries a matching copy so an isolated checkout works offline. When both repositories are available, reconcile any newer handoff edits and copy the resulting brief to both in the same change. When only one is available, update its copy and record that the other repository needs syncing. A remote agent sees the version available on its checked-out branch.
 
-## Single-server deployment (28 November 2026; in progress, live site unchanged)
+## Single-server deployment (28 November 2026; switched over)
 
 The owner chose to move the backend and database to an Oracle `E2.1.Micro` server in Mumbai (1 GB RAM, `ubuntu@130.210.103.111`), keeping the frontend on Vercel and images in R2. Files: `deploy/` (see `deploy/README.md`). Server so far: 2 GB swap, ports 80/443 open, Docker, read-only deploy key for the backend repo. Remaining: clone, environment, database copy, `backend.sscpitara.in` and HTTPS, Brevo authorized IP, backup and current-affairs cron, load test, switch `DJANGO_ORIGIN` and set Vercel's function region to Mumbai. Until the switch, Render and Neon stay live.
 
@@ -215,6 +215,12 @@ Tested locally: Neon-style copy into the Compose database (62 tables matched), m
 
 The API domain is `backend.sscpitara.in`. Database backups upload to a separate private bucket with their own token in `deploy/backup.env`; the app never receives it. Server status on 28 November: HTTPS works, a practice database copy matched 63 tables, and PostgreSQL port 5432 is closed from outside.
 
-## Search changes (29 November 2026; not yet committed)
+## Search changes (29 November 2026; pushed in frontend f551736)
 
 Question page titles now fit about 60 characters (question start, exam, year and number) without the site-name suffix. `/news/` is `noindex, follow` and out of the sitemap. Checked with a production build against the new backend. Loading screens were left in place: the Next.js docs say streamed content does not harm SEO. Still the owner's decision: which question explanations and lessons to open to signed-out visitors.
+
+State on 29 November 2026: the live site uses the Mumbai server (`deploy/.live` exists, `neon.env` removed). The owner added a view-only database role `pitara_viewer` and a server-only `deploy/compose.override.yml` binding PostgreSQL to 127.0.0.1 for pgAdmin over SSH. Nightly backup and current-affairs cron jobs have run. The earlier 'Remaining' list above is done. Still open: SSH key passphrase and a recovery key, a restore test from a backup, retiring Render and Neon, and pointing local `frontend/.env.local` away from Render.
+
+## Growth helpers (29 November 2026; not yet committed)
+
+Free question pages (`/pyq/q/<id>/`) have a "Share with a friend" button (`components/ShareQuestion.js`): the phone share sheet, or WhatsApp on desktop, with `utm_source=share` and a GA `share` event. Checked in Chrome at 390px and 1280px against the live backend. `marketing/daily-posts.md` (workspace root, not in Git) has 28 daily question posts with answers checked by hand and per-day UTM links.

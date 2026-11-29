@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import PyqQuestion from "../../../../components/PyqQuestion";
 import Rich from "../../../../components/Rich";
+import ShareQuestion from "../../../../components/ShareQuestion";
 import { metadata as pageMetadata, site } from "../../../../lib/public";
 import { getQuestion, paperLabel } from "../../../../lib/pyq";
 import { Crumbs } from "../../_ui";
@@ -165,6 +166,12 @@ export default async function SinglePyqPage({ params }) {
         <Link className="button secondary" href={paperHref}>
           View full paper
         </Link>
+        {!q.locked && (
+          <ShareQuestion
+            path={`/pyq/q/${q.id}/`}
+            text={`SSC ${paper.exam} ${year} question (${q.topic}): ${plainSnippet(q.text, 140)}`}
+          />
+        )}
         {data.neighbors?.next_id && (
           <Link className="button secondary" rel="next" href={`/pyq/q/${data.neighbors.next_id}/`}>
             Next question →
