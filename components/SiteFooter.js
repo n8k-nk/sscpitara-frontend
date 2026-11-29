@@ -7,6 +7,7 @@ const NAV_GROUPS = [
       { href: "/exams/", label: "Exam directory" },
       { href: "/pyq/", label: "Previous-year papers" },
       { href: "/learn/", label: "Free lessons" },
+      { href: "/guides/", label: "Study guides" },
       { href: "/plans/", label: "Study plans" },
       { href: "/current-affairs/", label: "Current affairs" },
       { href: "/news/", label: "News digest" },

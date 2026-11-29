@@ -240,3 +240,7 @@ Designed HTML email in `marketing/welcome-email.html` (workspace root, not in Gi
 ## Searchable shared chats (29 November 2026; not yet committed)
 
 Shared tutor chats from active staff accounts are `index, follow`, have a title, description and canonical, and are listed in the sitemap through `GET /api/public/tutor-shares/`. Chats shared by learners stay `noindex`: do not change that without their explicit opt-in. 40 tutor tests pass; checked with a production build against local Django.
+
+## Study guides (29 November 2026; code not yet committed or deployed)
+
+Staff-shared (searchable) chats render as articles (`tutor/share/[shareId]/StudyGuide.js`): no user messages or closing offer, with related topic and guide links. New `/guides/` list, footer link and sitemap entry. `GET /api/public/tutor-shares/` now returns `{chats: [{id, title}]}`, so deploy backend and frontend together. Live data edited the same day (backup `deploy/backups/before-content-fix.dump` on the server): fixes in six staff chats and an honest explanation for question 13087, whose four options all satisfy it. 40 tutor tests pass.

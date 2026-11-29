@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { metadata as pageMetadata } from "../../../../lib/public";
+import StudyGuide from "./StudyGuide";
 import { call, session } from "../../../../lib/server";
 import { TutorMessagesList } from "../../TutorMessage";
 import styles from "../../tutor.module.css";
@@ -48,6 +49,7 @@ export default async function SharedTutorPage({ params }) {
   }
 
   const chat = res.data;
+  if (chat.indexable) return <StudyGuide shareId={shareId} chat={chat} tutorHref={tutorHref} />;
   return (
     <div className={`tutor-root ${styles.chatPage}`}>
       <div className={styles.topBar}>
