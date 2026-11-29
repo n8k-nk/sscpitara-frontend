@@ -1,15 +1,16 @@
 import { informationPages } from "../lib/information-pages";
-import { site, readExams, readLessonPaths, readPyqOverview, readPyqSitemap } from "../lib/public";
+import { site, readExams, readLessonPaths, readPyqOverview, readPyqSitemap, readSharedChats } from "../lib/public";
 import { games, gameHref } from "./games/catalog";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap() {
   const subjects = ["quantitative-aptitude", "reasoning", "english-comprehension", "general-awareness"];
-  const [exams, pyq, pyqIds, lessons] = await Promise.all([
+  const [exams, pyq, pyqIds, lessons, chats] = await Promise.all([
     readExams(),
     readPyqOverview(),
     readPyqSitemap().catch(() => ({ ids: [] })),
     readLessonPaths(subjects).catch(() => []),
+    readSharedChats().catch(() => []),
   ]);
   const paths = [
     "/",
@@ -18,6 +19,7 @@ export default async function sitemap() {
     "/learn/cgl/",
     ...subjects.map((subject) => `/learn/cgl/${subject}/`),
     ...lessons,
+    ...chats.map((id) => `/tutor/share/${id}/`),
     "/games/",
     ...games.map((game) => gameHref(game)),
     "/pyq/",

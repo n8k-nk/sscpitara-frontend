@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { metadata as pageMetadata } from "../../../../lib/public";
 import { call, session } from "../../../../lib/server";
 import { TutorMessagesList } from "../../TutorMessage";
 import styles from "../../tutor.module.css";
@@ -6,7 +7,15 @@ import styles from "../../tutor.module.css";
 export async function generateMetadata({ params }) {
   const { shareId } = await params;
   const res = await call(`tutor/share/${encodeURIComponent(shareId)}`);
-  const title = res.ok && res.data?.title ? `${res.data.title} - Shared Chat` : "Shared AI Tutor";
+  const chat = res.ok ? res.data : null;
+  // Only chats shared from a staff account are listed in search; the backend decides.
+  if (chat?.indexable) {
+    const answer = chat.messages.find((m) => m.role === "assistant")?.content ?? "";
+    const text = answer.replace(/```[\s\S]*?```/g, " ").replace(/^#+.*$/gm, " ").replace(/[#*_`>|$\\]/g, "").replace(/\s+/g, " ").trim();
+    const description = text.length > 155 ? `${text.slice(0, text.lastIndexOf(" ", 152))}…` : text || `${chat.title}: an SSC study chat.`;
+    return pageMetadata(chat.title, description, `/tutor/share/${shareId}/`);
+  }
+  const title = chat?.title ? `${chat.title} - Shared Chat` : "Shared AI Tutor";
   return { title, robots: { index: false, follow: false } };
 }
 

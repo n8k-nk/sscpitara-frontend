@@ -235,4 +235,8 @@ Prompt rules (`tutor/skills/tutor.md`, `interactive.md`): practice, quiz and puz
 
 ## Welcome email (29 November 2026)
 
-Designed HTML email in `marketing/welcome-email.html` (workspace root, not in Git); its images are served from frontend `public/images/email/`. Nothing sent yet: the plan is a test to the owner, then separate sends through Brevo after approval.
+Designed HTML email in `marketing/welcome-email.html` (workspace root, not in Git); its images are served from frontend `public/images/email/`. Signed "Founder". On 29 November a test went to the owner, then separate copies to users 120 and 121 through Brevo (accepted by the mail server; delivery not confirmed). Do not send it to them again.
+
+## Searchable shared chats (29 November 2026; not yet committed)
+
+Shared tutor chats from active staff accounts are `index, follow`, have a title, description and canonical, and are listed in the sitemap through `GET /api/public/tutor-shares/`. Chats shared by learners stay `noindex`: do not change that without their explicit opt-in. 40 tutor tests pass; checked with a production build against local Django.
