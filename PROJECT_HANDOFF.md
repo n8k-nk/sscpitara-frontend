@@ -244,3 +244,7 @@ Shared tutor chats from active staff accounts are `index, follow`, have a title,
 ## Study guides (29 November 2026; code not yet committed or deployed)
 
 Staff-shared (searchable) chats render as articles (`tutor/share/[shareId]/StudyGuide.js`): no user messages or closing offer, with related topic and guide links. New `/guides/` list, footer link and sitemap entry. `GET /api/public/tutor-shares/` now returns `{chats: [{id, title}]}`, so deploy backend and frontend together. Live data edited the same day (backup `deploy/backups/before-content-fix.dump` on the server): fixes in six staff chats and an honest explanation for question 13087, whose four options all satisfy it. 40 tutor tests pass.
+
+## Daily study guide writer (30 November 2026; not yet committed or scheduled)
+
+`manage.py write_guide` (`tutor/guides.py`, queue `tutor/guide_queue.json`, 30 topics) writes the next missing guide with `GUIDE_MODEL` (default `gpt-6-luna`) through Coarena, appends past questions copied from the database, runs format checks and a model fact check with one repair round, and saves it as a staff chat of `pitara-admin`: a private draft, or published with `--publish`. At most one per 20 hours, three topics tried per run. Cron wrapper `deploy/write-guide.sh`. The owner decided not to review each guide by hand. Tests: 100 tutor and study tests pass. Live local trial: the checker caught three planted errors and passed a correct line; 3 of 5 topics passed.
