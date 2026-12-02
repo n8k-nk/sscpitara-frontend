@@ -6,7 +6,7 @@ import LessonPlayer from "../../../../../../components/learn/LessonPlayer";
 import ReportButton from "../../../../../../components/learn/ReportButton";
 import { screensOf } from "../../../../../../components/learn/screens";
 import { QuestionFeed } from "../../../../../pyq/_ui";
-import { getQuestions, pageOf } from "../../../../../../lib/pyq";
+import { getQuestion, getQuestions, pageOf } from "../../../../../../lib/pyq";
 import { lessonDate, shiftChance } from "../../../../../../components/learn/bits";
 import { call } from "../../../../../../lib/server";
 
@@ -34,6 +34,8 @@ export default async function Skill({ params, searchParams }) {
   const practicePage = (number) => number > 1 ? `${base}${tierQuery ? `${tierQuery}&` : "?"}page=${number}` : base + tierQuery;
   const feed = total ? await getQuestions(new URLSearchParams({ skill: d.id, stage: d.stage, page: String(page) }).toString()) : null;
   if (feed && page > feed.pages) redirect(practicePage(feed.pages));
+  const exampleIds = [...new Set((d.lesson?.blocks ?? []).filter((b) => b.type === "pyq_example").map((b) => b.question_id))];
+  const questions = Object.fromEntries((await Promise.all(exampleIds.map(async (id) => [id, (await getQuestion(id))?.question]))).filter(([, q]) => q));
   const practice = <div className="lp-pyq">
     {feed && feed.total ? <>
       <p className="muted">{total} previous year question{total === 1 ? "" : "s"} on this skill{d.practice.thirdParty > 0 && ", including memory-based papers"}</p>
@@ -53,7 +55,7 @@ export default async function Skill({ params, searchParams }) {
         {total > 0 && <span className="badge">{total} real questions available</span>}
         {d.games.length > 0 && d.games.includes("math-sprint") && <Link className="badge" href="/games/math-sprint/">Play Math Sprint</Link>}</p></div>
     {d.lesson ? <div className="lesson-grid"><div className="lesson-main">
-      <LessonPlayer skill={{ id: d.id }} lesson={d.lesson} screens={screensOf(d.lesson.blocks)} practice={practice} signedIn={d.signedIn}
+      <LessonPlayer skill={{ id: d.id }} lesson={d.lesson} screens={screensOf(d.lesson.blocks, questions)} practice={practice} signedIn={d.signedIn}
         prerequisites={d.prerequisiteSkills.map((item) => ({ ...item, href: item.href + tierQuery }))}
         next={d.next && { ...d.next, href: d.next.href + tierQuery }} hasPractice={Boolean(total)} startOnPractice={page > 1}
         completedAt={d.lessonCompletedAt} chapterHref={chapterHref} />

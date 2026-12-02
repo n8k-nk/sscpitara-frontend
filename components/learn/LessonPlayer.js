@@ -29,6 +29,7 @@ function Choice({ item, onResult, locked, simplerShown }) {
       return <button key={i} type="button" role="radio" aria-checked={picked === i} disabled={done || (misses >= 2 && picked === i)} className={`mcq-opt${state}`} onClick={() => choose(i)}>
         <span className="mcq-letter">{"ABCD"[i]}</span><span>{item.optionNodes[i]}</span></button>;
     })}</div>
+    {misses >= 1 && !done && picked !== null && item.feedbackNodes?.[picked] && <div className="cp-why" role="note"><strong>Why that is wrong.</strong> {item.feedbackNodes[picked]}</div>}
     {misses >= 1 && !done && item.hint && <div className="cp-hint" role="note"><strong>Hint.</strong> {item.hint}</div>}
     {misses >= 2 && !done && <div className="cp-hint" role="note">{item.simpler && <><strong>Try this simpler case first.</strong> {item.simpler}</>}{item.onSecondMiss && <p className="muted">{item.onSecondMiss}</p>}</div>}
     {done && <div className={`cp-result ${right ? "ok" : "bad"}`} aria-live="polite"><strong>{right ? "Correct." : "That is the answer."}</strong>{item.explanation}</div>}</div>;

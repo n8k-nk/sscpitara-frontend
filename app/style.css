@@ -1147,6 +1147,13 @@ html[data-theme="dark"] .theme-toggle .moon { display: none; }
 .small-btn { min-height: 2rem; padding: .15rem .6rem; font-size: .8rem; }
 
 .bars { background: transparent; color: var(--text); }
+.lp-svg { margin: 1rem 0; padding: .75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--alt); color: var(--ink); }
+.lp-svg svg { display: block; width: 100%; max-width: 30rem; height: auto; margin-inline: auto; }
+.lp-svg figcaption { margin-top: .4rem; text-align: center; }
+.pyq-ex { margin: .75rem 0; padding: .8rem 1rem; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius-sm); background: var(--alt); }
+.pyq-ex img { max-width: 100%; height: auto; } .pyq-passage { margin: .5rem 0; padding-left: .8rem; border-left: 3px solid var(--line-strong); }
+.pyq-ex-options { margin: .5rem 0 0; padding-left: 1.5rem; display: grid; gap: .25rem; }
+.cp-why { margin-top: .75rem; padding: .7rem 1rem; border-radius: var(--radius-sm); background: var(--danger-soft); border: 1px solid var(--danger); }
 
 /* ---- Learn: study companion beside the lesson ---- */
 .lesson-shell.with-companion { max-width: 46rem; }

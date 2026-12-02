@@ -33,4 +33,11 @@ export function PercentageSlider({ data }) {
       <li className="muted">Adding the percentages would say {word(a + b)}. The rule {a} + ({b}) + ({a}×{b})/100 = {r2(formula)}% agrees with the real net.</li></ul></div>;
 }
 
-export const COMPONENTS = { "percent-bars": PercentBars, "percentage-slider": PercentageSlider };
+/** A diagram drawn by the content team. The importer has already reduced it to safe drawing tags; the words are the alt text, so nothing depends on seeing it. */
+export function Diagram({ data }) {
+  return <figure className="lp-svg" role="img" aria-label={data.alt}>
+    <div dangerouslySetInnerHTML={{ __html: data.svg }} />
+    {data.caption && <figcaption className="muted small">{data.caption}</figcaption>}</figure>;
+}
+
+export const COMPONENTS = { "percent-bars": PercentBars, "percentage-slider": PercentageSlider, svg: Diagram };
