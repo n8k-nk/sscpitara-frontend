@@ -7,13 +7,28 @@ import { metadata as pageMetadata, site } from "../../../../lib/public";
 import { getQuestion, paperLabel } from "../../../../lib/pyq";
 import { Crumbs } from "../../_ui";
 
+const GREEK = { alpha: "α", beta: "β", gamma: "γ", delta: "δ", theta: "θ", lambda: "λ", mu: "μ", pi: "π", sigma: "σ", phi: "φ", omega: "ω", Delta: "Δ" };
+const SUP = { 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+
+// Titles and descriptions are plain text, so common LaTeX becomes readable characters.
+function readableMath(text) {
+  return text
+    .replace(/\\(?:d|t)?frac\{([^{}]*)\}\{([^{}]*)\}/g, "($1)/($2)")
+    .replace(/\\sqrt\{([^{}]*)\}/g, "√($1)")
+    .replace(/\^\s*\{?\\circ\}?/g, "°").replace(/\\circ/g, "°").replace(/\\cdot/g, "·").replace(/\\times/g, "×").replace(/\\div/g, "÷").replace(/\\pm/g, "±")
+    .replace(/\\(?:le|leq)\b/g, "≤").replace(/\\(?:ge|geq)\b/g, "≥").replace(/\\neq?\b/g, "≠")
+    .replace(/\\([A-Za-z]+)/g, (m, name) => GREEK[name] ?? name)
+    .replace(/\^\{?(\d)\}?/g, (m, d) => SUP[d])
+    .replace(/[{}]/g, "");
+}
+
 function plainSnippet(markdown, max = 72) {
   if (!markdown) return "";
-  const cleaned = markdown
+  const cleaned = readableMath(markdown
+    .replace(/\$\$?([^$]+)\$\$?/g, "$1"))
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
     .replace(/[`*_>#~]/g, "")
-    .replace(/\$\$?([^$]+)\$\$?/g, "$1")
     .replace(/\s+/g, " ")
     .trim();
   if (cleaned.length <= max) return cleaned;
@@ -33,13 +48,14 @@ export async function generateMetadata({ params }) {
   // Search results cut titles at about 60 characters, so this one skips the site-name suffix.
   const tag = `SSC ${paper.exam} ${paper.year} Q${q.number}`;
   const snippet = q.locked ? "" : plainSnippet(q.text, 57 - tag.length);
+  const answer = q.locked ? "" : answerOf(q);
   const title = snippet ? `${snippet} | ${tag}` : `${q.subject}: ${tag}`;
 
   const page = pageMetadata(
     title,
     q.locked
       ? `SSC ${paper.exam} ${paper.stage} (${paperLabel(paper)}) ${q.subject} question on ${q.topic}. Part of SSC Pitara Premium.`
-      : `Practise this SSC ${paper.exam} ${paper.stage} (${paperLabel(paper)}) ${q.subject} question on ${q.topic}, with its answer.`,
+      : `${q.topic} question from SSC ${paper.exam} ${paper.stage} (${paperLabel(paper)}).${answer ? ` Answer: ${plainSnippet(answer, 90)}.` : ""} Read the explanation and practise similar questions.`,
     `/pyq/q/${q.id}/`,
   );
   page.title = { absolute: title };
@@ -47,22 +63,20 @@ export async function generateMetadata({ params }) {
   return q.locked ? { ...page, robots: { index: false, follow: true } } : page;
 }
 
+function answerOf(q) {
+  const correctOptions = (q.options || []).filter((o) => o.correct);
+  if (correctOptions.length > 0) return correctOptions.map((o) => `${o.label}. ${plainSnippet(o.text, 240)}`).join("; ");
+  if (q.answer?.number != null) return `${q.answer.number}${q.answer.unit ? ` ${q.answer.unit}` : ""}`;
+  if (q.answer?.text) return plainSnippet(q.answer.text, 300);
+  return "";
+}
+
 function buildQaJsonLd(q) {
   if (!q || q.locked) return null;
   const questionText = plainSnippet(q.text, 500);
   if (!questionText) return null;
 
-  const correctOptions = (q.options || []).filter((o) => o.correct);
-  let answerText = "";
-  if (correctOptions.length > 0) {
-    answerText = correctOptions
-      .map((o) => `${o.label}. ${plainSnippet(o.text, 240)}`)
-      .join("; ");
-  } else if (q.answer?.number != null) {
-    answerText = `${q.answer.number}${q.answer.unit ? ` ${q.answer.unit}` : ""}`;
-  } else if (q.answer?.text) {
-    answerText = plainSnippet(q.answer.text, 300);
-  }
+  const answerText = answerOf(q);
 
   return {
     "@context": "https://schema.org",
@@ -103,7 +117,7 @@ export default async function SinglePyqPage({ params }) {
       {qaSchema && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(qaSchema) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(qaSchema).replace(/</g, "\\u003c") }}
         />
       )}
       <Crumbs

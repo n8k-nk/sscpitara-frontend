@@ -256,3 +256,7 @@ New public pages `/cgl/tier-2/` (Paper I pattern from the 2026 notice, the publi
 ## Answer-engine optimisation (7 December 2026; frontend)
 
 `/llms.txt` (app/llms.txt/route.js, live counts) summarises the site and Tier 2 pages. `robots.js` names GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, PerplexityBot, Google-Extended and Applebot-Extended with the same allow and disallow rules as other bots. The three Tier 2 pages start with an "In short" answer and a "Last checked" date (`REVIEWED` in `lib/tier2.js`; update it when the pattern or paper list is rechecked), and carry FAQPage and WebPage schema. The home Organization schema has a logo and description. Verified with a local production build; a local run is not indexable, so robots.txt output was checked after deployment.
+
+## Question page titles and descriptions (7 December 2026; frontend)
+
+`app/pyq/q/[id]/page.js` turns common LaTeX (fractions, roots, degrees, powers, Greek letters) into plain characters in titles, descriptions and QAPage schema, puts the correct answer in the meta description ("Answer: C. 1."), and escapes `<` in the schema script. OpenSEO (github.com/every-app/open-seo, MIT) was considered for keyword research, rank tracking and AI visibility: it needs a paid DataForSEO API key and its own hosting or the hosted openseo.so; not set up.
