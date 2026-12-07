@@ -30,7 +30,7 @@ export const metadata = pageMetadata(
 const STRUCTURED_DATA = JSON.stringify({
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Organization", "@id": "https://www.sscpitara.in/#organization", name: "SSC Pitara", url: "https://www.sscpitara.in/" },
+    { "@type": "Organization", "@id": "https://www.sscpitara.in/#organization", name: "SSC Pitara", url: "https://www.sscpitara.in/", logo: "https://www.sscpitara.in/images/share.png", description: "Free SSC CGL preparation: previous year questions, lessons, mocks and an AI tutor." },
     { "@type": "WebSite", name: "SSC Pitara", url: "https://www.sscpitara.in/", publisher: { "@id": "https://www.sscpitara.in/#organization" } },
   ],
 });

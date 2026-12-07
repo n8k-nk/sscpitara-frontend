@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { metadata as pageMetadata, site } from "../../../lib/public";
-import { PAPER_I_BLOCKS, jsonLd, readTier2 } from "../../../lib/tier2";
+import { PAPER_I_BLOCKS, REVIEWED, faqSchema, jsonLd, readTier2 } from "../../../lib/tier2";
 
 export const metadata = pageMetadata(
   "SSC CGL Tier 2: Pattern, Papers, Mocks and Computer Test",
@@ -13,6 +13,7 @@ const FAQ = [
   ["How many papers are in SSC CGL Tier 2?", "Paper I is compulsory for every candidate. Paper II (Statistics) and Paper III (Finance and Economics) are for the posts that need them. Check the current SSC notice for which posts need which paper."],
   ["What is the Paper I pattern?", "Five timed blocks: Mathematical Abilities (30 questions, 30 minutes), Reasoning and General Intelligence (30, 30), English Language and Comprehension (45, 40), General Awareness (25, 20) and Computer Knowledge (20, 15). This follows the SSC CGL 2026 notice, sections 13.8 and 13.9."],
   ["What is the Data Entry Speed Test?", "A separate 15-minute typing test that follows Paper I for the posts that need it. SSC sets an accuracy limit, so accuracy matters as much as speed. Read the typing rules in the current notice."],
+  ["Where can I practise SSC CGL Tier 2 previous year papers for free?", "SSC Pitara lists every published Tier 2 paper with answers and explanations, free to read, and you can attempt them as timed mocks after a free sign-up."],
   ["Are the Tier 2 papers and mocks on SSC Pitara free?", "Yes. The previous year papers, answers, explanations, mocks and typing practice are free. Only the AI features use credits."],
 ];
 
@@ -23,7 +24,9 @@ export default async function Tier2() {
     {jsonLd({
       "@context": "https://schema.org",
       "@graph": [
-        { "@type": "FAQPage", mainEntity: FAQ.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })) },
+        faqSchema(FAQ),
+        { "@type": "WebPage", "@id": url, url, name: "SSC CGL Tier 2 preparation", inLanguage: "en-IN", dateModified: REVIEWED.iso,
+          isPartOf: { "@type": "WebSite", url: site.href }, publisher: { "@type": "Organization", name: "SSC Pitara", url: site.href } },
         { "@type": "BreadcrumbList", itemListElement: [
           { "@type": "ListItem", position: 1, name: "SSC CGL", item: new URL("/exams/cgl/", site).href },
           { "@type": "ListItem", position: 2, name: "Tier 2", item: url },
@@ -31,7 +34,12 @@ export default async function Tier2() {
       ],
     })}
     <div className="page-head"><span className="eyebrow">SSC CGL · Tier 2</span><h1>SSC CGL Tier 2 preparation</h1>
-      <p>The pattern, {papers.length} previous year papers, Computer Knowledge practice and a typing test, all free.</p></div>
+      <p>The pattern, {papers.length} previous year papers, Computer Knowledge practice and a typing test, all free.</p>
+      <p className="muted">Last checked {REVIEWED.label} against the SSC CGL 2026 notice.</p></div>
+    <section aria-label="Short answer">
+      <h2>In short</h2>
+      <p>SSC CGL Tier 2 Paper I has five timed blocks: Mathematical Abilities (30 questions, 30 minutes), Reasoning (30, 30), English (45, 40), General Awareness (25, 20) and Computer Knowledge (20, 15). Paper II (Statistics) and Paper III (Finance and Economics) are for specific posts. A separate 15-minute Data Entry Speed Test follows for posts that need typing. SSC Pitara has {papers.length} past Tier 2 papers and free typing practice.</p>
+    </section>
 
     <section>
       <h2>Paper I pattern</h2>
