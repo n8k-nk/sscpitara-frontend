@@ -17,6 +17,8 @@ const NAV_GROUPS = [
     label: "Practice",
     links: [
       { href: "/pyq/cgl/", label: "SSC CGL PYQs" },
+      { href: "/cgl/tier-2/", label: "SSC CGL Tier 2" },
+      { href: "/cgl/tier-2/typing-test/", label: "Typing practice" },
       { href: "/games/", label: "Quiz games" },
       { href: "/analytics/", label: "My analytics", authOnly: true },
       { href: "/study/", label: "Study session", authOnly: true },

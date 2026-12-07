@@ -1,6 +1,7 @@
 import { informationPages } from "../lib/information-pages";
 import { site, readExams, readLessonPaths, readPyqOverview, readPyqSitemap, readSharedChats } from "../lib/public";
 import { games, gameHref } from "./games/catalog";
+import { TIER2_PATHS } from "../lib/tier2";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap() {
@@ -16,6 +17,7 @@ export default async function sitemap() {
     "/",
     ...informationPages.map(({ path }) => path),
     "/exams/",
+    ...TIER2_PATHS,
     "/learn/cgl/",
     ...subjects.map((subject) => `/learn/cgl/${subject}/`),
     ...lessons,
