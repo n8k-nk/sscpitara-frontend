@@ -54,7 +54,7 @@ export default async function Skill({ params, searchParams }) {
   const total = d.practice.eligible;
   const tierQuery = tierTwo ? "?from=tier-ii" : "";
   const chapterHref = `/learn/cgl/${subject}/${tierQuery}#t-${topic}`;
-  // The lesson player shows one step at a time, so search engines and quick revisers get the key points in full here.
+  // The lesson player shows one step at a time, so the key points are also here in full, closed until asked for.
   const extra = SEARCH_WORDING[`${topic}/${skill}`]?.extra;
   const keyPoints = [...(extra ? [{ type: "formula", text: extra }] : []),
     ...(d.lesson?.blocks ?? []).filter((b) => KEY_BLOCKS[b.type] && b.text)];
@@ -86,13 +86,13 @@ export default async function Skill({ params, searchParams }) {
         prerequisites={d.prerequisiteSkills.map((item) => ({ ...item, href: item.href + tierQuery }))}
         next={d.next && { ...d.next, href: d.next.href + tierQuery }} hasPractice={Boolean(total)} startOnPractice={page > 1}
         completedAt={d.lessonCompletedAt} chapterHref={chapterHref} />
-      {keyPoints.length > 0 && <section className="card rich" aria-labelledby="key-points">
-        <h2 id="key-points">{d.title}: formulas and key points</h2>
-        {keyPoints.map((b, i) => <div key={i}>
+      <ReportButton lessonId={d.lesson.lessonId} version={d.lesson.version} />
+      {keyPoints.length > 0 && <details className="panel" style={{ marginTop: "1rem" }}>
+        <summary><h2 style={{ fontSize: "1rem", margin: 0 }}>{d.title}: formulas and key points</h2></summary>
+        <div className="panel-body rich">{keyPoints.map((b, i) => <div key={i}>
           {b.type !== keyPoints[i - 1]?.type && <h3>{KEY_BLOCKS[b.type]}</h3>}
-          <Rich>{b.text}</Rich></div>)}
-      </section>}
-      <ReportButton lessonId={d.lesson.lessonId} version={d.lesson.version} /></div>
+          <Rich>{b.text}</Rich></div>)}</div>
+      </details>}</div>
       <Companion key={`${d.id}:${d.lesson.version}`} approvedVersion={d.lesson.status === "approved" ? d.lesson.version : null} path={`${subject}/${topic}/${skill}`} signedIn={d.signedIn} /></div>
       : <section><div className="notice"><p><strong>The lesson for this skill is being prepared.</strong> Lessons are published only after a review.</p></div>{practice}</section>}
   </div>;
