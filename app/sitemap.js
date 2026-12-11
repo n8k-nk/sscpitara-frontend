@@ -5,7 +5,7 @@ import { TIER2_PATHS } from "../lib/tier2";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap() {
-  const subjects = ["quantitative-aptitude", "reasoning", "english-comprehension", "general-awareness"];
+  const subjects = ["quantitative-aptitude", "reasoning", "english-comprehension", "general-awareness", "computer-knowledge", "statistics", "finance-and-economics"];
   const [exams, pyq, pyqIds, lessons, chats] = await Promise.all([
     readExams(),
     readPyqOverview(),
