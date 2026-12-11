@@ -272,3 +272,7 @@ Verified: 51 tutor tests pass (6 new, run against a throwaway local PostgreSQL),
 ## Website moved off Vercel (11 December 2026)
 
 Vercel disabled the free deployment (HTTP 402, Fluid CPU used up). The website now runs as the `frontend` service in the Oracle server's Compose stack (`frontend/Dockerfile`, `deploy/compose.yml`, `deploy/Caddyfile`); Cloudflare A records for the apex and `www` point to the server, DNS only. A push to the frontend repo no longer deploys. Deploy from a computer with Docker: `backend/deploy/ship-frontend.sh ubuntu@130.210.103.111`. Optional `deploy/frontend.env` on the server holds `GA_ID` and `CLARITY_ID` (not set yet). To go back to Vercel, restore `www` to CNAME `6b42e3355fb44e81.vercel-dns-017.com`.
+
+## CI/CD (11 December 2026)
+
+A push to `main` deploys; `ship-frontend.sh` and running `update.sh` by hand are no longer needed. Frontend `.github/workflows/deploy.yml` builds the image, pushes it to ghcr.io and deploys. Backend workflow runs the full Django suite (Python 3.12, PostgreSQL 18; also on pull requests) and deploys only if it passes. The CI SSH key is restricted to `~/deploy-gate.sh` on the server (source `backend/deploy/gate.sh`, installed by hand), which health-checks and rolls back to the `:previous` image. Database migrations are not rolled back. Secrets in both repos: `SSH_PRIVATE_KEY`, `SSH_HOST`, `SSH_KNOWN_HOSTS`. The eight long-standing test failures are resolved: six came from local R2 settings in `.env` (run tests without them) and two were outdated sign-up and password-reset tests.
