@@ -5,12 +5,43 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
+# One deploy at a time. A newer push waits instead of colliding.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}:${{ github.sha }}
 
 jobs:
-  check-server:
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ env.IMAGE }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      packages: read
     steps:
       - name: Set up SSH
         env:
@@ -22,7 +53,22 @@ jobs:
           printf '%s\n' "$HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/id_ed25519
 
-      - name: Show server status
+      - name: Deploy
         env:
           HOST: ${{ secrets.SSH_HOST }}
-        run: ssh "$HOST" 'docker ps --format "{{.Names}} {{.Status}}" && free -m'
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | ssh "$HOST" "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
+          ssh "$HOST" "IMAGE=$IMAGE bash -s" <<'REMOTE'
+          set -euo pipefail
+          trap 'docker logout ghcr.io' EXIT
+          docker pull "$IMAGE"
+          docker tag pitara-frontend:latest pitara-frontend:previous
+          docker tag "$IMAGE" pitara-frontend:latest
+          cd ~/sscpitara-backend/deploy
+          docker compose up -d frontend
+          curl -fsS -o /dev/null --retry 12 --retry-delay 5 --retry-all-errors \
+            --resolve www.sscpitara.in:443:127.0.0.1 https://www.sscpitara.in/pyq/cgl/
+          docker rmi "$IMAGE"
+          docker image prune -f
+          REMOTE
