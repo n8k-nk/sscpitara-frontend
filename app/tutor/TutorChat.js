@@ -227,8 +227,7 @@ export default function TutorChat({ initialThread = null, userName }) {
               if (ev.share_id !== undefined) setShareId(ev.share_id || "");
               syncUrl(ev.thread_id, true);
             }
-            // The server expands compact a2ui blocks once the reply is finished; show that version.
-            patchAssistant((m) => ({ ...m, streaming: false, ...(typeof ev.reply === "string" ? { content: ev.reply } : {}) }));
+            patchAssistant((m) => ({ ...m, streaming: false }));
             if (ev.memory_updated) loadMemory();
           } else if (ev.type === "cancelled") {
             flushAll();
@@ -942,7 +941,7 @@ export default function TutorChat({ initialThread = null, userName }) {
         <>
           <div ref={messagesAreaRef} className={styles.messagesArea}>
             <div className={styles.messagesInner}>
-              <TutorMessagesList messages={messages} onAsk={sendMessage} />
+              <TutorMessagesList messages={messages} />
               {error && <p className={styles.errorLine}>{error}</p>}
               <div ref={bottomRef} />
             </div>

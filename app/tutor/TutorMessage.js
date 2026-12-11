@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import DOMPurify from "dompurify";
 import Rich from "../../components/Rich";
-import A2uiBlock, { parseA2ui } from "../../components/a2ui/A2uiBlock";
 import styles from "./tutor.module.css";
 
 /**
@@ -71,7 +70,6 @@ const PENDING_LABELS = {
   flashcards: "Creating flashcards...",
   notes: "Writing short revision notes...",
   quiz: "Building practice quiz...",
-  a2ui: "Building interactive practice...",
 };
 
 function splitStreamingTail(text, streaming) {
@@ -113,7 +111,7 @@ function splitStreamingTail(text, streaming) {
 function parseBlocks(text) {
   if (!text) return [];
   const blocks = [];
-  const fence = /```(flashcards|notes|quiz|a2ui|svg|xml|html)?\s*\n([\s\S]*?)```|(<svg\b[\s\S]*?<\/svg>)/gi;
+  const fence = /```(flashcards|notes|quiz|svg|xml|html)?\s*\n([\s\S]*?)```|(<svg\b[\s\S]*?<\/svg>)/gi;
   let last = 0;
   let match;
 
@@ -139,12 +137,6 @@ function parseBlocks(text) {
       } else {
         blocks.push({ type: "prose", content: match[0] });
       }
-      last = match.index + match[0].length;
-      continue;
-    }
-
-    if (kind === "a2ui") {
-      blocks.push(parseA2ui(payload) ? { type: "a2ui", payload } : { type: "prose", content: "" });
       last = match.index + match[0].length;
       continue;
     }
@@ -571,8 +563,9 @@ function QuizWidget({ data }) {
   );
 }
 
-export default function TutorMessage({ content, streaming = false, onAsk }) {
-  const { complete, pendingLabel } = splitStreamingTail(content, streaming);
+export default function TutorMessage({ content, streaming = false }) {
+  // Replies saved while the A2UI trial was live still hold its blocks; hide them instead of showing raw JSON.
+  const { complete, pendingLabel } = splitStreamingTail(content?.replace(/```a2ui[\s\S]*?```/g, ""), streaming);
   const blocks = parseBlocks(complete);
 
   return (
@@ -588,8 +581,6 @@ export default function TutorMessage({ content, streaming = false, onAsk }) {
         if (block.type === "flashcards") return <FlashcardsDeck key={idx} data={block.data} />;
         if (block.type === "notes") return <NotesCard key={idx} data={block.data} />;
         if (block.type === "quiz") return <QuizWidget key={idx} data={block.data} />;
-        if (block.type === "a2ui") return <A2uiBlock key={idx} payload={block.payload} onAsk={onAsk} />;
-        if (!block.content) return null;
         return (
           <div key={idx} className={styles.richText}>
             <Rich>{normalizeMath(block.content, streaming)}</Rich>
@@ -620,7 +611,7 @@ export function splitQuote(content) {
   return { quote, body };
 }
 
-export function TutorMessagesList({ messages, selectable = true, onAsk }) {
+export function TutorMessagesList({ messages, selectable = true }) {
   return messages.map((msg) =>
     msg.role === "user" ? (() => {
       const { quote, body } = splitQuote(msg.content);
@@ -641,7 +632,6 @@ export function TutorMessagesList({ messages, selectable = true, onAsk }) {
         <TutorMessage
           content={msg.content}
           streaming={Boolean(msg.streaming)}
-          onAsk={onAsk}
         />
       </div>
     )
