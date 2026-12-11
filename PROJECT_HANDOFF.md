@@ -280,3 +280,6 @@ A push to `main` deploys; `ship-frontend.sh` and running `update.sh` by hand are
 ## A2UI removed (11 December 2026)
 
 The owner tried the A2UI tutor widgets and did not like them, so both A2UI commits were reverted; the tutor is back to its flashcards, notes, quiz and diagram blocks. The A2UI section above is history only. Old replies containing ```a2ui blocks have those blocks hidden in `TutorMessage.js`; the database was not changed. Do not reintroduce A2UI without the owner asking.
+
+## Search wording on lesson pages (11 December 2026)
+Search Console showed impressions with no clicks for "dct and tct formula" and "sphere and hemisphere". The lesson player renders one step at a time, so the lesson page now also shows the formula, worked example and common mistake in full below the player. `SEARCH_WORDING` in `app/learn/cgl/[subject]/[topic]/[skill]/page.js` holds searched-for titles for individual skills; add to it from query data, not guesses. Lesson meta descriptions come from the lesson's formula or concept block through `lib/readable-math.js`. Check average position in Search Console after a few weeks before doing more.

@@ -5,17 +5,40 @@ import Companion from "../../../../../../components/learn/Companion";
 import LessonPlayer from "../../../../../../components/learn/LessonPlayer";
 import ReportButton from "../../../../../../components/learn/ReportButton";
 import { screensOf } from "../../../../../../components/learn/screens";
+import Rich from "../../../../../../components/Rich";
+import { readableMath } from "../../../../../../lib/readable-math";
 import { QuestionFeed } from "../../../../../pyq/_ui";
 import { getQuestion, getQuestions, pageOf } from "../../../../../../lib/pyq";
 import { lessonDate, shiftChance } from "../../../../../../components/learn/bits";
 import { call } from "../../../../../../lib/server";
+
+// Pages that people already search for under other words (Search Console, December 2026).
+const SEARCH_WORDING = {
+  "geometry/tangents-and-common-tangents": {
+    title: "DCT and TCT formula: length of common tangents",
+    extra: "Direct common tangent (DCT) $= \\sqrt{d^{2} - (R - r)^{2}}$.\n\nTransverse common tangent (TCT) $= \\sqrt{d^{2} - (R + r)^{2}}$.\n\nHere d is the distance between the centres, and R and r are the radii.",
+  },
+  "mensuration/sphere-and-hemisphere": { title: "Sphere and hemisphere formulas: volume, CSA, TSA" },
+};
+
+const KEY_BLOCKS = { formula: "Formula", worked_example: "Worked example", common_mistake: "Common mistake" };
+
+function plain(markdown, max = 155) {
+  const text = readableMath(markdown.replace(/\$/g, "")).replace(/[*_`#>]/g, "").replace(/\s+/g, " ").trim();
+  if (text.length <= max) return text;
+  return `${text.slice(0, text.lastIndexOf(" ", max - 1))}…`;
+}
 
 export async function generateMetadata({ params }) {
   const { subject, topic, skill } = await params;
   const { ok, data: d } = await call(`learn/cgl/${subject}/${topic}/${skill}`);
   if (!ok) return { title: "Learn" };
   const stage = d.stage === "Tier II" ? "Tier II" : "Tier I";
-  return { title: `${d.title}: ${d.topic}, SSC CGL ${stage}`, description: `The idea, the rule and a worked example for ${d.title}, then fresh previous-year questions.`,
+  const wording = SEARCH_WORDING[`${topic}/${skill}`];
+  const blocks = d.lesson?.blocks ?? [];
+  const summary = wording?.extra ?? (blocks.find((b) => b.type === "formula") ?? blocks.find((b) => b.type === "concept"))?.text;
+  return { title: wording?.title ?? `${d.title}: ${d.topic}, SSC CGL ${stage}`,
+    description: summary ? plain(`${d.title}, SSC CGL: ${summary}`) : `The idea, the rule and a worked example for ${d.title}, then fresh previous-year questions.`,
     alternates: { canonical: `/learn/cgl/${subject}/${topic}/${skill}/` }, robots: d.lesson?.status === "approved" ? undefined : { index: false } };
 }
 
@@ -31,6 +54,10 @@ export default async function Skill({ params, searchParams }) {
   const total = d.practice.eligible;
   const tierQuery = tierTwo ? "?from=tier-ii" : "";
   const chapterHref = `/learn/cgl/${subject}/${tierQuery}#t-${topic}`;
+  // The lesson player shows one step at a time, so search engines and quick revisers get the key points in full here.
+  const extra = SEARCH_WORDING[`${topic}/${skill}`]?.extra;
+  const keyPoints = [...(extra ? [{ type: "formula", text: extra }] : []),
+    ...(d.lesson?.blocks ?? []).filter((b) => KEY_BLOCKS[b.type] && b.text)];
   const practicePage = (number) => number > 1 ? `${base}${tierQuery ? `${tierQuery}&` : "?"}page=${number}` : base + tierQuery;
   const feed = total ? await getQuestions(new URLSearchParams({ skill: d.id, stage: d.stage, page: String(page) }).toString()) : null;
   if (feed && page > feed.pages) redirect(practicePage(feed.pages));
@@ -59,6 +86,12 @@ export default async function Skill({ params, searchParams }) {
         prerequisites={d.prerequisiteSkills.map((item) => ({ ...item, href: item.href + tierQuery }))}
         next={d.next && { ...d.next, href: d.next.href + tierQuery }} hasPractice={Boolean(total)} startOnPractice={page > 1}
         completedAt={d.lessonCompletedAt} chapterHref={chapterHref} />
+      {keyPoints.length > 0 && <section className="card rich" aria-labelledby="key-points">
+        <h2 id="key-points">{d.title}: formulas and key points</h2>
+        {keyPoints.map((b, i) => <div key={i}>
+          {b.type !== keyPoints[i - 1]?.type && <h3>{KEY_BLOCKS[b.type]}</h3>}
+          <Rich>{b.text}</Rich></div>)}
+      </section>}
       <ReportButton lessonId={d.lesson.lessonId} version={d.lesson.version} /></div>
       <Companion key={`${d.id}:${d.lesson.version}`} approvedVersion={d.lesson.status === "approved" ? d.lesson.version : null} path={`${subject}/${topic}/${skill}`} signedIn={d.signedIn} /></div>
       : <section><div className="notice"><p><strong>The lesson for this skill is being prepared.</strong> Lessons are published only after a review.</p></div>{practice}</section>}

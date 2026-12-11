@@ -5,22 +5,8 @@ import Rich from "../../../../components/Rich";
 import ShareQuestion from "../../../../components/ShareQuestion";
 import { metadata as pageMetadata, site } from "../../../../lib/public";
 import { getQuestion, paperLabel } from "../../../../lib/pyq";
+import { readableMath } from "../../../../lib/readable-math";
 import { Crumbs } from "../../_ui";
-
-const GREEK = { alpha: "α", beta: "β", gamma: "γ", delta: "δ", theta: "θ", lambda: "λ", mu: "μ", pi: "π", sigma: "σ", phi: "φ", omega: "ω", Delta: "Δ" };
-const SUP = { 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
-
-// Titles and descriptions are plain text, so common LaTeX becomes readable characters.
-function readableMath(text) {
-  return text
-    .replace(/\\(?:d|t)?frac\{([^{}]*)\}\{([^{}]*)\}/g, "($1)/($2)")
-    .replace(/\\sqrt\{([^{}]*)\}/g, "√($1)")
-    .replace(/\^\s*\{?\\circ\}?/g, "°").replace(/\\circ/g, "°").replace(/\\cdot/g, "·").replace(/\\times/g, "×").replace(/\\div/g, "÷").replace(/\\pm/g, "±")
-    .replace(/\\(?:le|leq)\b/g, "≤").replace(/\\(?:ge|geq)\b/g, "≥").replace(/\\neq?\b/g, "≠")
-    .replace(/\\([A-Za-z]+)/g, (m, name) => GREEK[name] ?? name)
-    .replace(/\^\{?(\d)\}?/g, (m, d) => SUP[d])
-    .replace(/[{}]/g, "");
-}
 
 function plainSnippet(markdown, max = 72) {
   if (!markdown) return "";
